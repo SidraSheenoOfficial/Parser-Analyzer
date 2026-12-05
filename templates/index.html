@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Parser Analyzer — Interactive Parsing Visualization</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="page-content" id="pageMain">
+
+  <!-- ══ TOP NAV ══ -->
+  <nav class="top-nav">
+    <div class="nav-brand" id="navBrand" style="cursor:pointer" title="Parser Analyzer">
+      <div class="nav-logo">⟨/⟩</div>
+      <span class="nav-title">Parser Analyzer</span>
+    </div>
+    <div class="nav-actions">
+      <div class="nav-group">
+        <button class="nav-btn" id="btnVoice" title="Toggle Voice Narration">Voice</button>
+        <button class="nav-btn" id="btnShare" title="Share Grammar Link">Share</button>
+        <button class="nav-btn nav-btn-study" id="btnStudy" title="Open Study Guide">Study</button>
+      </div>
+      <button class="nav-theme-switch" id="btnTheme" title="Toggle Light / Dark Theme" aria-label="Toggle theme">☀️</button>
+    </div>
+  </nav>
+
+  <!-- ══ LANDING VIEW ══ -->
+  <div id="landingView">
+
+    <!-- ══ HERO ══ -->
+    <section class="hero-section" id="heroSection">
+      <div class="hero-text hero-text-top">
+        <div class="hero-eyebrow">Compiler Design · Interactive Parsing Visualizer</div>
+        <h1 class="hero-title">
+          <span class="word-parser">Parser</span>
+          <span class="word-analyzer">Analyzer</span>
+        </h1>
+        <p class="hero-desc">
+          Explore how a <strong>Parser</strong> splits into <strong>Top-Down</strong> and <strong>Bottom-Up</strong> strategies and their algorithms — step by step.
+        </p>
+        <div class="hero-cta">
+          <a class="cta-btn cta-primary" id="heroStartBtn" href="/workspace" style="text-decoration:none">Open Parser Workspace →</a>
+          <button class="cta-btn cta-secondary" id="heroTryExampleBtn">Try an example</button>
+          <button class="cta-btn cta-secondary" id="heroStudyBtn">Study Guide</button>
+        </div>
+      </div>
+      <div class="hero3d-wrap">
+        <div id="hero3DContainer"></div>
+        <div class="hero-hint">Click any node to explore · Drag to rotate</div>
+        <div class="hero-scroll-hint">Scroll to explore ↓</div>
+      </div>
+    </section>
+
+    <!-- ══ PIPELINE & CAPABILITIES GRID ══ -->
+    <section class="landing-section">
+      <div class="landing-section-head">
+        <span class="landing-kicker">END-TO-END COMPILER PIPELINE</span>
+        <h2 class="landing-h2">From Raw CFG to Live 3D Execution</h2>
+        <p class="landing-sub">Inspect every phase of syntax analysis in one unified, interactive workspace.</p>
+      </div>
+      <div class="capabilities-grid">
+        <div class="cap-card">
+          <div class="cap-icon">🔤</div>
+          <h3 class="cap-title">Grammar Validation &amp; Transformations</h3>
+          <p class="cap-desc">Automatically detects direct &amp; indirect left recursion and common prefixes, showing step-by-step Left Recursion Elimination and Left Factoring.</p>
+        </div>
+        <div class="cap-card">
+          <div class="cap-icon">📐</div>
+          <h3 class="cap-title">FIRST &amp; FOLLOW Sets + Parsing Tables</h3>
+          <p class="cap-desc">Computes <code>FIRST</code>, <code>FOLLOW</code>, <code>LEADING</code>, and <code>TRAILING</code> sets with expandable rule derivations alongside color-coded <code>LL(1)</code> and <code>ACTION/GOTO</code> tables.</p>
+        </div>
+        <div class="cap-card">
+          <div class="cap-icon">🌳</div>
+          <h3 class="cap-title">Step-by-Step Trace, Parse Tree &amp; DFA</h3>
+          <p class="cap-desc">Synchronized playback highlights the active stack, table cell, interactive 3D/SVG parse tree (with <code>.svg</code> &amp; <code>.dot</code> export), and LR item-set DFA.</p>
+        </div>
+        <div class="cap-card">
+          <div class="cap-icon">⚖️</div>
+          <h3 class="cap-title">Conflict Detection &amp; All-Parsers Matrix</h3>
+          <p class="cap-desc">Pinpoints <code>FIRST/FIRST</code>, <code>Shift/Reduce</code>, and <code>Reduce/Reduce</code> collisions and benchmarks all 7 parsers side-by-side.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ ONE-CLICK SAMPLE SCENARIOS ══ -->
+    <section class="landing-section">
+      <div class="landing-section-head">
+        <span class="landing-kicker">INSTANT LAUNCH</span>
+        <h2 class="landing-h2">Try a Sample Scenario</h2>
+        <p class="landing-sub">Jump straight into the analyzer with a pre-configured grammar, input string, and parser.</p>
+      </div>
+      <div class="scenarios-grid">
+        <button class="scenario-card" type="button" data-scenario="expr_prec">
+          <div class="sc-top">
+            <span class="sc-badge sc-bu">SLR(1)</span>
+            <span class="sc-arrow">Launch →</span>
+          </div>
+          <div class="sc-title">Expression Precedence</div>
+          <div class="sc-grammar">E → E + T | T · T → T * F | F</div>
+          <div class="sc-input">Input: <code>id + id * id</code></div>
+        </button>
+
+        <button class="scenario-card" type="button" data-scenario="ll1_pred">
+          <div class="sc-top">
+            <span class="sc-badge sc-td">LL(1)</span>
+            <span class="sc-arrow">Launch →</span>
+          </div>
+          <div class="sc-title">LL(1) Predictive Parsing</div>
+          <div class="sc-grammar">E → T E' · E' → + T E' | ε</div>
+          <div class="sc-input">Input: <code>id + id * id</code></div>
+        </button>
+
+        <button class="scenario-card" type="button" data-scenario="slr_lalr">
+          <div class="sc-top">
+            <span class="sc-badge sc-bu">LALR(1)</span>
+            <span class="sc-arrow">Launch →</span>
+          </div>
+          <div class="sc-title">SLR vs. LALR Conflict</div>
+          <div class="sc-grammar">S → L = R | R · L → * R | id</div>
+          <div class="sc-input">Input: <code>id = * id</code></div>
+        </button>
+
+        <button class="scenario-card" type="button" data-scenario="invalid_diag">
+          <div class="sc-top">
+            <span class="sc-badge sc-err">CLR(1)</span>
+            <span class="sc-arrow">Launch →</span>
+          </div>
+          <div class="sc-title">Invalid Syntax Diagnostic</div>
+          <div class="sc-grammar">E → E + T | T · F → ( E ) | id</div>
+          <div class="sc-input">Input: <code>id + * id</code></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ══ CLEAN FOOTER ══ -->
+    <footer class="landing-footer">
+      <div class="lf-inner">
+        <div class="lf-brand">
+          <div class="lf-title">⟨/⟩ Parser Analyzer</div>
+          <p class="lf-desc">Interactive 3D compiler-design visualizer supporting Top-Down (Recursive Descent, LL(1)) and Bottom-Up (Operator Precedence, LR(0), SLR(1), LALR(1), CLR(1)) parsing.</p>
+        </div>
+        <div class="lf-links">
+          <a class="lf-link-btn" id="footerStartBtn" href="/workspace" style="text-decoration:none">Open Parser Workspace →</a>
+          <button class="lf-link-btn lf-link-sec" id="footerStudyBtn" type="button">📚 Study Guide</button>
+        </div>
+      </div>
+      <div class="lf-credit" style="text-align:left">Made by the Compiler Design Team · CS Dept</div>
+    </footer>
+
+  </div><!-- /landingView -->
+</div><!-- /pageMain -->
+
+<!-- ══ INSPECTOR CARD ══ -->
+<div class="inspector-card" id="inspectorCard" style="display:none">
+  <button class="inspector-close" id="inspectorClose">✕</button>
+  <div class="inspector-title" id="inspectorTitle"></div>
+  <div class="inspector-body" id="inspectorBody"></div>
+  <button class="inspector-cta" id="inspectorUse">Analyze with this method →</button>
+</div>
+
+<!-- ══ STUDY PAGE (full page overlay) ══ -->
+<div class="study-page" id="studyPage" style="display:none">
+  <canvas id="studyBgCanvas"></canvas>
+  <div class="study-page-content">
+
+    <div class="study-topbar">
+      <div class="study-brand">📚 Study Mode</div>
+      <button class="study-close-btn" id="studyClose">← Back to Analyzer</button>
+    </div>
+
+    <div class="study-layout">
+
+      <!-- Left sidebar: algorithm picker -->
+      <aside class="study-sidebar">
+        <div class="study-sidebar-title">Algorithms</div>
+        <button class="study-algo-btn active" data-note="rd">
+          <span class="algo-icon">🔄</span>
+          <span class="algo-label">Recursive Descent</span>
+          <span class="algo-tag td-tag">Top-Down</span>
+        </button>
+        <button class="study-algo-btn" data-note="ll1">
+          <span class="algo-icon">📋</span>
+          <span class="algo-label">LL(1)</span>
+          <span class="algo-tag td-tag">Top-Down</span>
+        </button>
+        <button class="study-algo-btn" data-note="op">
+          <span class="algo-icon">⚖️</span>
+          <span class="algo-label">Op. Precedence</span>
+          <span class="algo-tag bu-tag">Bottom-Up</span>
+        </button>
+        <button class="study-algo-btn" data-note="lr0">
+          <span class="algo-icon">🔵</span>
+          <span class="algo-label">LR(0)</span>
+          <span class="algo-tag bu-tag">Bottom-Up</span>
+        </button>
+        <button class="study-algo-btn" data-note="slr1">
+          <span class="algo-icon">🔶</span>
+          <span class="algo-label">SLR(1)</span>
+          <span class="algo-tag bu-tag">Bottom-Up</span>
+        </button>
+
+        <div class="study-sidebar-title" style="margin-top:2rem">Quiz &amp; Practice</div>
+        <button class="study-algo-btn" id="startQuizBtn" data-note="__quiz__">
+          <span class="algo-icon">🧠</span>
+          <span class="algo-label">Quiz &amp; Practice</span>
+        </button>
+      </aside>
+
+      <!-- Main content -->
+      <div class="study-main">
+        <!-- Notes view -->
+        <div id="studyNotesView">
+          <div class="note-header">
+            <div class="note-title-row">
+              <div class="note-algo-title" id="noteAlgoTitle">Recursive Descent</div>
+              <div class="note-algo-badge td-tag" id="noteAlgoBadge">Top-Down</div>
+            </div>
+            <div class="note-algo-subtitle" id="noteAlgoSubtitle"></div>
+          </div>
+          <div class="note-body-content" id="noteContent"></div>
+          <div class="note-footer-actions">
+            <button class="use-method-btn" id="useMethodBtn">Use this method →</button>
+            <button class="listen-note-btn" id="listenNoteBtn">🔊 Read Note Aloud</button>
+            <button class="practice-topic-btn" id="practiceThisTopicBtn">🧠 Quiz &amp; Practice this topic</button>
+          </div>
+        </div>
+
+        <!-- Quiz & Practice view -->
+        <div id="studyQuizView" style="display:none">
+          <div class="quiz-header">
+            <div class="quiz-title">🧠 Topic Quiz &amp; Hands-On Practice</div>
+            <div class="quiz-subtitle">Choose any topic below · Includes both Multiple-Choice Questions &amp; Interactive Grammar Practice Problems</div>
+          </div>
+          <div class="quiz-controls-bar">
+            <div class="quiz-topic-group">
+              <div class="quiz-ctrl-label">Choose Topic:</div>
+              <div class="quiz-topic-pills" id="quizTopicPills"></div>
+            </div>
+            <div class="quiz-mode-group">
+              <div class="quiz-ctrl-label">Question Type:</div>
+              <div class="quiz-mode-pills" id="quizModePills">
+                <button class="qmode-pill active" data-mode="all">All (MCQ + Practice)</button>
+                <button class="qmode-pill" data-mode="mcq">MCQs Only</button>
+                <button class="qmode-pill" data-mode="practice">Practice Problems Only</button>
+              </div>
+            </div>
+          </div>
+          <div id="quizContainer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/static/js/three_visualizer.js"></script>
+<script src="/static/js/study.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

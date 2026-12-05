@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Workspace — Parser Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body class="workspace-page">
+
+<div class="page-content" id="pageMain">
+
+  <!-- ══ COMPACT TOP BAR ══ -->
+  <nav class="top-nav">
+    <a class="nav-brand" id="navBrand" href="/" title="Back to Home" style="text-decoration:none">
+      <div class="nav-logo">⟨/⟩</div>
+      <span class="nav-title">Parser Analyzer</span>
+    </a>
+    <div class="nav-actions">
+      <a class="nav-link-home" id="btnHome" href="/" style="text-decoration:none">← Home</a>
+      <div class="nav-group">
+        <button class="nav-btn" id="btnVoice" title="Toggle Voice Narration">Voice</button>
+        <button class="nav-btn" id="btnShare" title="Share Grammar Link">Share</button>
+        <button class="nav-btn nav-btn-study" id="btnStudy" title="Open Study Guide">Study</button>
+      </div>
+      <button class="nav-theme-switch" id="btnTheme" title="Toggle Light / Dark Theme" aria-label="Toggle theme">☀️</button>
+    </div>
+  </nav>
+
+  <!-- ══ WORKSPACE ══ -->
+  <main class="workspace-section" id="workspaceSection">
+
+    <!-- LEFT: Control Panel -->
+    <aside class="ctrl-panel">
+      <div class="ctrl-scroll-body">
+      <div class="panel">
+        <div class="panel-header">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span class="panel-title">Grammar</span>
+        </div>
+        <div class="preset-row">
+          <select id="presetSelect" class="preset-select" aria-label="Grammar Presets"><option value="">— Presets —</option></select>
+        </div>
+        <div class="panel-body">
+          <div class="grammar-editor-wrap">
+            <div class="grammar-gutter" id="grammarGutter" aria-hidden="true"></div>
+            <textarea id="grammarInput" class="mono-input" rows="5"
+              placeholder="E -> E + T | T&#10;T -> T * F | F&#10;F -> ( E ) | id&#10;Use 'e' for epsilon"></textarea>
+          </div>
+          <div class="input-hint">Use lowercase <code>e</code> for ε · <code>|</code> for alternatives</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span class="panel-title">Input String</span>
+        </div>
+        <div class="panel-body">
+          <input type="text" id="inputString" class="mono-input" placeholder="id + id * id" value="id + id * id"/>
+          <div id="inputTokenChips" class="input-token-chips"></div>
+          <div id="inputTokenError" class="input-token-error" style="display:none"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="panel-title">Parsing Method</span>
+        </div>
+        <div class="panel-body">
+          <div class="method-group-label td-label">Top-Down</div>
+          <div class="method-grid method-grid-2col">
+            <label class="method-option">
+              <input type="radio" name="method" value="recursive_descent"/>
+              <div class="method-box td-box"><span class="mb-name">Recursive Descent</span><span class="mb-desc">Call-stack, backtrack</span></div>
+            </label>
+            <label class="method-option">
+              <input type="radio" name="method" value="ll1"/>
+              <div class="method-box td-box"><span class="mb-name">LL(1)</span><span class="mb-desc">Table-driven</span></div>
+            </label>
+          </div>
+          <div class="method-group-label bu-label">Bottom-Up</div>
+          <div class="method-grid method-grid-2col">
+            <label class="method-option">
+              <input type="radio" name="method" value="operator_precedence"/>
+              <div class="method-box bu-box"><span class="mb-name">Op. Precedence</span><span class="mb-desc">Precedence matrix</span></div>
+            </label>
+            <label class="method-option">
+              <input type="radio" name="method" value="lr0"/>
+              <div class="method-box bu-box"><span class="mb-name">LR(0)</span><span class="mb-desc">Item sets, DFA</span></div>
+            </label>
+            <label class="method-option">
+              <input type="radio" name="method" value="slr1" checked/>
+              <div class="method-box bu-box"><span class="mb-name">SLR(1)</span><span class="mb-desc">LR(0) + FOLLOW</span></div>
+            </label>
+            <label class="method-option">
+              <input type="radio" name="method" value="lalr1"/>
+              <div class="method-box bu-box"><span class="mb-name">LALR(1)</span><span class="mb-desc">Merged LR(1)</span></div>
+            </label>
+            <label class="method-option method-option-span2">
+              <input type="radio" name="method" value="clr1"/>
+              <div class="method-box bu-box"><span class="mb-name">CLR(1)</span><span class="mb-desc">Full canonical LR(1) item sets</span></div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      </div><!-- /ctrl-scroll-body -->
+
+      <div class="ctrl-sticky-actions">
+        <button class="analyze-btn" id="analyzeBtn">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Analyze Grammar</span>
+        </button>
+        <button class="compare-btn" id="compareBtn">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Compare All Parsers</span>
+        </button>
+      </div>
+
+      <!-- ══ CLEAR PARSE VERDICT CARD (Immediately below Analyze button) ══ -->
+      <div class="parse-verdict-card" id="parseVerdictCard" style="display:none">
+        <div class="verdict-status-banner" id="verdictStatusBanner">
+          <div class="vs-badge" id="vsBadge">CAN PARSE: YES</div>
+          <div class="vs-method" id="vsMethod">SLR(1) Parser</div>
+        </div>
+        <div class="verdict-reason-box" id="vsReason">
+          Grammar satisfies all parser conditions.
+        </div>
+        <div class="verdict-input-row" id="vsInputRow">
+          <div class="vir-header">
+            <span class="vir-icon" id="virIcon">✓</span>
+            <span class="vir-status" id="virStatus">Input Accepted</span>
+            <span class="vir-steps" id="virSteps">8 steps</span>
+          </div>
+          <div class="vir-detail" id="virDetail">The input string was parsed successfully into the start symbol.</div>
+        </div>
+        <div class="verdict-rec-box" id="vsRecBox" style="display:none">
+          <div class="vrb-title">💡 Viva Recommendation:</div>
+          <div class="vrb-text" id="vrbText"></div>
+          <button class="vrb-switch-btn" id="vrbSwitchBtn" type="button">Switch to SLR(1) &amp; Re-Analyze</button>
+        </div>
+        <button class="verdict-listen-btn" id="verdictListenBtn" type="button">
+          <span class="vlb-icon">🔊</span><span class="vlb-text">Listen to Verdict</span>
+        </button>
+      </div>
+
+      <div class="panel" id="compatPanel" style="display:none">
+        <div class="panel-header">
+          <span class="panel-icon">📊</span><span class="panel-title">Parser Compatibility</span>
+        </div>
+        <div class="panel-body"><div class="compat-grid" id="compatGrid"></div></div>
+      </div>
+
+      <div id="statusBox" class="status-box" style="display:none"></div>
+    </aside>
+
+    <!-- RIGHT: Results -->
+    <section class="results-panel">
+      <div class="results-welcome" id="resultsWelcome">
+        <div class="onboard-panel">
+          <div class="onboard-eyebrow">Quick-Start Workspace</div>
+          <div class="welcome-title">Ready to Parse</div>
+          <div class="welcome-sub">Edit the grammar on the left or launch a curated compiler-construction example below:</div>
+          <div class="onboard-grid">
+            <button type="button" class="onboard-card" data-preset="expr_classic">
+              <div class="oc-top"><span class="oc-badge">SLR(1)</span><span class="oc-run">Load &amp; Run →</span></div>
+              <div class="oc-title">Left-Recursive Arithmetic Expression</div>
+              <div class="oc-code">E → E + T | T · T → T * F | F</div>
+            </button>
+            <button type="button" class="onboard-card" data-preset="expr_ll1">
+              <div class="oc-top"><span class="oc-badge">LL(1)</span><span class="oc-run">Load &amp; Run →</span></div>
+              <div class="oc-title">LL(1) Friendly Expression</div>
+              <div class="oc-code">E → T E' · E' → + T E' | ε</div>
+            </button>
+            <button type="button" class="onboard-card" data-preset="rr_conflict">
+              <div class="oc-top"><span class="oc-badge oc-warn">LR(0)</span><span class="oc-run">Load &amp; Run →</span></div>
+              <div class="oc-title">Reduce / Reduce Conflict</div>
+              <div class="oc-code">S → A a | b · A → a | b</div>
+            </button>
+            <button type="button" class="onboard-card" data-preset="dangling_else">
+              <div class="oc-top"><span class="oc-badge oc-warn">SLR(1)</span><span class="oc-run">Load &amp; Run →</span></div>
+              <div class="oc-title">Dangling Else (Ambiguous / S-R Conflict)</div>
+              <div class="oc-code">S → if ( E ) S else S | if ( E ) S</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-tabs" id="resultsTabs" style="display:none">
+        <div class="tabs-nav">
+          <button class="tab-btn active" data-tab="grammar">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Grammar</span>
+          </button>
+          <button class="tab-btn" data-tab="sets">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span>Sets</span>
+          </button>
+          <button class="tab-btn" data-tab="tables">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            <span>Tables</span>
+          </button>
+          <button class="tab-btn" data-tab="trace">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Trace</span>
+          </button>
+          <button class="tab-btn" data-tab="tree">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><line x1="12" y1="7" x2="6" y2="16"/><line x1="12" y1="7" x2="18" y2="16"/></svg>
+            <span>Tree</span>
+          </button>
+          <button class="tab-btn" data-tab="dfa">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6"/><polyline points="13 9 16 12 13 15"/></svg>
+            <span>DFA</span>
+          </button>
+          <button class="tab-btn" data-tab="conflicts">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Conflicts</span>
+            <span class="tab-count-badge" id="conflictsTabBadge" style="display:none">0</span>
+          </button>
+          <button class="tab-btn" data-tab="report">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Report</span>
+          </button>
+        </div>
+
+        <div class="tabs-content">
+
+          <!-- GRAMMAR -->
+          <div class="tab-pane active" data-tab="grammar">
+            <div class="tab-section">
+              <div class="section-title">Grammar Check &amp; Transformations</div>
+              <div id="grammarCheckOut"></div>
+            </div>
+          </div>
+
+          <!-- SETS -->
+          <div class="tab-pane" data-tab="sets">
+            <div class="tab-section">
+              <div class="section-title">FIRST &amp; FOLLOW Sets</div>
+              <div id="setsOut"></div>
+            </div>
+          </div>
+
+          <!-- TABLES -->
+          <div class="tab-pane" data-tab="tables">
+            <div class="tab-section">
+              <div class="section-title">Parsing Tables</div>
+              <div id="tablesOut"></div>
+            </div>
+          </div>
+
+          <!-- TRACE -->
+          <div class="tab-pane" data-tab="trace">
+            <!-- BIG live stack visualizer (actual grammar data with POPPED + PUSHED states) -->
+            <div class="stack-viz-container">
+              <div class="stack-viz-panel">
+                <div class="stack-viz-label" id="stackVizLabel">MEMORY STACK <span class="sv-sub" id="stackPoppedHint" style="display:none">(Popped Shown)</span></div>
+                <div class="stack-viz-sub">Stack before this step</div>
+                <div class="stack-viz-stage" id="stackVizStage"></div>
+              </div>
+              <div class="stack-action-panel" id="stackActionPanel">
+                <div class="sa-label" id="saStepBadge">STEP 1 OF 1 · ACTION</div>
+                <div class="sa-text" id="saText">—</div>
+                <div class="sa-ops-row" id="saOpsRow"></div>
+              </div>
+              <div class="stack-viz-panel">
+                <div class="stack-viz-label">LOOKAHEAD</div>
+                <div class="input-token-row" id="inputTokenRow"></div>
+              </div>
+            </div>
+            <div class="player-bar">
+              <button class="player-btn" id="traceFirst" title="First step (Home)">
+                <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+                <span>First</span>
+              </button>
+              <button class="player-btn" id="tracePrev" title="Previous step (Left Arrow)">
+                <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Prev</span>
+              </button>
+              <span class="player-pos" id="tracePos">Step 0 of 0</span>
+              <button class="player-btn" id="traceNext" title="Next step (Right Arrow)">
+                <span>Next</span>
+                <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+              <button class="player-btn" id="traceLast" title="Last step (End)">
+                <span>Last</span>
+                <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+              </button>
+              <button class="player-btn player-btn-primary" id="tracePlay" title="Play / Pause (Space)">Play</button>
+              <button class="player-btn" id="traceReset" title="Reset to Step 1">Reset</button>
+              <button class="player-btn" id="traceDownload" title="Download Trace CSV">
+                <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>CSV</span>
+              </button>
+            </div>
+            <div class="scrubber-row">
+              <span class="scrubber-label" id="traceScrubberLabel">Step 0 of 0</span>
+              <input type="range" id="traceStepScrubber" class="trace-scrubber" min="0" max="0" value="0" title="Scrub to any step"/>
+            </div>
+            <div class="player-bar player-speed-row">
+              <div class="speed-control" title="Visualizer animation speed">
+                <span class="speed-label">Speed:</span>
+                <input type="range" id="traceSpeedSlider" class="speed-slider" min="0.5" max="3" step="0.25" value="1" title="Playback speed"/>
+                <button class="speed-btn" data-speed="0.5">0.5×</button>
+                <button class="speed-btn active" data-speed="1">1×</button>
+                <button class="speed-btn" data-speed="1.5">1.5×</button>
+                <button class="speed-btn" data-speed="2">2×</button>
+              </div>
+            </div>
+            <div class="tab-section">
+              <div class="section-title">Step-by-Step Trace</div>
+              <div id="traceTable" class="trace-table-wrap"></div>
+            </div>
+          </div>
+
+          <!-- TREE -->
+          <div class="tab-pane" data-tab="tree">
+            <div class="tab-section">
+              <div class="section-title">
+                <span>Parse Tree (Live Construction)</span>
+                <div class="view-toggle">
+                  <div class="speed-control speed-compact" title="Tree build speed">
+                    <span class="speed-label">⚡</span>
+                    <button class="speed-btn" data-speed="0.5">0.5×</button>
+                    <button class="speed-btn active" data-speed="1">1×</button>
+                    <button class="speed-btn" data-speed="1.5">1.5×</button>
+                    <button class="speed-btn" data-speed="2">2×</button>
+                  </div>
+                  <button class="vtgl-btn" id="treeReplayBtn">↺ Replay Build</button>
+                  <button class="vtgl-btn active" id="tree3dBtn">3D</button>
+                  <button class="vtgl-btn" id="tree2dBtn">2D</button>
+                  <button class="vtgl-btn" id="treeExportSvgBtn" title="Export Parse Tree as SVG">⬇ SVG</button>
+                  <button class="vtgl-btn" id="treeExportDotBtn" title="Export Parse Tree as Graphviz .dot">⬇ .DOT</button>
+                </div>
+              </div>
+              <div class="viz-canvas-wrap">
+                <div class="viz-status-pill" id="treeBuildStatus">Drag to rotate · Scroll to zoom</div>
+                <div id="treeViz3d" class="viz-canvas-box"></div>
+              </div>
+              <div id="treeViz2d" class="viz-2d-fallback" style="display:none"></div>
+            </div>
+          </div>
+
+          <!-- DFA -->
+          <div class="tab-pane" data-tab="dfa">
+            <div class="tab-section">
+              <div class="section-title">
+                <span>LR State Diagram (Live Construction)</span>
+                <div class="view-toggle">
+                  <div class="speed-control speed-compact" title="DFA build speed">
+                    <span class="speed-label">⚡</span>
+                    <button class="speed-btn" data-speed="0.5">0.5×</button>
+                    <button class="speed-btn active" data-speed="1">1×</button>
+                    <button class="speed-btn" data-speed="1.5">1.5×</button>
+                    <button class="speed-btn" data-speed="2">2×</button>
+                  </div>
+                  <button class="vtgl-btn" id="dfaReplayBtn">↺ Replay Build</button>
+                  <button class="vtgl-btn active" id="dfa3dBtn">3D</button>
+                  <button class="vtgl-btn" id="dfa2dBtn">2D</button>
+                </div>
+              </div>
+              <div class="dfa-layout">
+                <div class="viz-canvas-wrap">
+                  <div class="viz-status-pill" id="dfaBuildStatus">Click a state to inspect · Drag to rotate · Scroll to zoom</div>
+                  <div id="dfaViz3d" class="viz-canvas-box"></div>
+                  <div id="dfaViz2d" class="viz-2d-fallback" style="display:none"></div>
+                </div>
+                <div class="state-inspector" id="dfaStateInspector">
+                  <div class="si-title">LR Item Sets</div>
+                  <div class="si-hint">Click any 3D state node (I0, I1, …) or browse states below:</div>
+                  <div id="dfaItemsList"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- REPORT -->
+          <div class="tab-pane" data-tab="report">
+            <div class="tab-section">
+              <div class="section-title">Analysis Report</div>
+              <div id="reportOut"></div>
+            </div>
+          </div>
+
+          <!-- CONFLICTS -->
+          <div class="tab-pane" data-tab="conflicts">
+            <div class="tab-section">
+              <div class="section-title">⚠️ Conflict Inspector</div>
+              <div id="conflictsOut"><div class="viz-empty">Run analysis to inspect parser conflicts.</div></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+</div><!-- /pageMain -->
+
+<!-- ══ COMPARE MATRIX MODAL ══ -->
+<div class="compare-modal-overlay" id="compareModalOverlay" style="display:none">
+  <div class="compare-modal" id="compareModal">
+    <div class="compare-modal-header">
+      <span class="compare-modal-title">⚖️ All-Parsers Compatibility Matrix</span>
+      <button class="compare-modal-close" id="compareModalClose">✕</button>
+    </div>
+    <div class="compare-modal-body" id="compareModalBody">
+      <div class="viz-empty">Running all parsers…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STUDY PAGE (full page overlay) ══ -->
+<div class="study-page" id="studyPage" style="display:none">
+  <canvas id="studyBgCanvas"></canvas>
+  <div class="study-page-content">
+
+    <div class="study-topbar">
+      <div class="study-brand">📚 Study Mode</div>
+      <button class="study-close-btn" id="studyClose">← Back to Analyzer</button>
+    </div>
+
+    <div class="study-layout">
+
+      <!-- Left sidebar: algorithm picker -->
+      <aside class="study-sidebar">
+        <div class="study-sidebar-title">Algorithms</div>
+        <button class="study-algo-btn active" data-note="rd">
+          <span class="algo-icon">🔄</span>
+          <span class="algo-label">Recursive Descent</span>
+          <span class="algo-tag td-tag">Top-Down</span>
+        </button>
+        <button class="study-algo-btn" data-note="ll1">
+          <span class="algo-icon">📋</span>
+          <span class="algo-label">LL(1)</span>
+          <span class="algo-tag td-tag">Top-Down</span>
+        </button>
+        <button class="study-algo-btn" data-note="op">
+          <span class="algo-icon">⚖️</span>
+          <span class="algo-label">Op. Precedence</span>
+          <span class="algo-tag bu-tag">Bottom-Up</span>
+        </button>
+        <button class="study-algo-btn" data-note="lr0">
+          <span class="algo-icon">🔵</span>
+          <span class="algo-label">LR(0)</span>
+          <span class="algo-tag bu-tag">Bottom-Up</span>
+        </button>
+        <button class="study-algo-btn" data-note="slr1">
+          <span class="algo-icon">🔶</span>
+          <span class="algo-label">SLR(1)</span>
+          <span class="algo-tag bu-tag">Bottom-Up</span>
+        </button>
+
+        <div class="study-sidebar-title" style="margin-top:2rem">Quiz &amp; Practice</div>
+        <button class="study-algo-btn" id="startQuizBtn" data-note="__quiz__">
+          <span class="algo-icon">🧠</span>
+          <span class="algo-label">Quiz &amp; Practice</span>
+        </button>
+      </aside>
+
+      <!-- Main content -->
+      <div class="study-main">
+        <!-- Notes view -->
+        <div id="studyNotesView">
+          <div class="note-header">
+            <div class="note-title-row">
+              <div class="note-algo-title" id="noteAlgoTitle">Recursive Descent</div>
+              <div class="note-algo-badge td-tag" id="noteAlgoBadge">Top-Down</div>
+            </div>
+            <div class="note-algo-subtitle" id="noteAlgoSubtitle"></div>
+          </div>
+          <div class="note-body-content" id="noteContent"></div>
+          <div class="note-footer-actions">
+            <button class="use-method-btn" id="useMethodBtn">Use this method →</button>
+            <button class="listen-note-btn" id="listenNoteBtn">🔊 Read Note Aloud</button>
+            <button class="practice-topic-btn" id="practiceThisTopicBtn">🧠 Quiz &amp; Practice this topic</button>
+          </div>
+        </div>
+
+        <!-- Quiz & Practice view -->
+        <div id="studyQuizView" style="display:none">
+          <div class="quiz-header">
+            <div class="quiz-title">🧠 Topic Quiz &amp; Hands-On Practice</div>
+            <div class="quiz-subtitle">Choose any topic below · Includes both Multiple-Choice Questions &amp; Interactive Grammar Practice Problems</div>
+          </div>
+          <div class="quiz-controls-bar">
+            <div class="quiz-topic-group">
+              <div class="quiz-ctrl-label">Choose Topic:</div>
+              <div class="quiz-topic-pills" id="quizTopicPills"></div>
+            </div>
+            <div class="quiz-mode-group">
+              <div class="quiz-ctrl-label">Question Type:</div>
+              <div class="quiz-mode-pills" id="quizModePills">
+                <button class="qmode-pill active" data-mode="all">All (MCQ + Practice)</button>
+                <button class="qmode-pill" data-mode="mcq">MCQs Only</button>
+                <button class="qmode-pill" data-mode="practice">Practice Problems Only</button>
+              </div>
+            </div>
+          </div>
+          <div id="quizContainer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/static/js/three_visualizer.js"></script>
+<script src="/static/js/study.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
