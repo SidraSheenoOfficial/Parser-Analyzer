@@ -11,7 +11,7 @@
 
 Designed specifically for compiler construction and formal language courses, it implements all parsing algorithms from first principles—with **zero third-party parsing libraries** (no PLY, no ANTLR, no Lark).
 
-**GitHub Repository:** [https://github.com/komal-arain/parser-analyzer-compiler-construction](https://github.com/komal-arain/parser-analyzer-compiler-construction)
+**GitHub Repository:** [Parser-Analyzer](https://github.com/SidraSheenoOfficial/Parser-Analyzer)
 
 ---
 
